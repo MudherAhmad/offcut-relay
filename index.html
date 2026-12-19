@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f0e8">
+  <meta name="description" content="Plan a smarter cut: match clean wood offcuts to parts, account for kerf, and compare simulated new-sheet use.">
+  <title>Offcut Relay — Make every offcut count</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Offcut Relay home">
+      <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+        <path d="M5 8h28v8H5zM11 19h28v8H11zM5 30h25v7H5z" fill="currentColor" opacity=".16"/>
+        <path d="M5 8h28v8H5zM11 19h28v8H11zM5 30h25v7H5z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M24 8v8m-3 3v8m-3 3v7" stroke="#bd693e" stroke-width="2" stroke-dasharray="2 2"/>
+      </svg>
+      <span class="brand-name">offcut<span>relay</span></span>
+    </a>
+    <div class="topbar-right">
+      <span class="local-pill"><span class="local-dot"></span>LOCAL SIMULATION</span>
+      <span class="topbar-separator" aria-hidden="true"></span>
+      <span class="topbar-note">No account · No workshop connection</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow"><span class="eyebrow-rule"></span>RETHINKING WASTE <span class="eyebrow-divider">/</span> CUT PLANNING DESK</p>
+        <h1 id="page-title">Make every<br class="desktop-break"> offcut <em>count.</em></h1>
+        <p class="intro-text">Match clean remnants to the next job. See the cut, account for kerf, and find out how much new stock the order really needs.</p>
+      </div>
+      <figure class="relay-hero" aria-label="Illustration of recovering a requested part from a clean offcut">
+        <svg viewBox="0 0 480 195" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="relaygrid" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M17 0H0V17" fill="none" stroke="#26264f" stroke-opacity=".12"/></pattern>
+            <pattern id="relaygrain" width="80" height="25" patternUnits="userSpaceOnUse"><rect width="80" height="25" fill="#e7d0ac"/><path d="M0 5q20-6 44 2t36-3M0 17q20-6 44 2t36-3" fill="none" stroke="#8c644b" stroke-opacity=".33"/></pattern>
+            <marker id="relayarrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="m1 1 8 4-8 4" fill="none" stroke="#26264f" stroke-width="1.5"/></marker>
+          </defs>
+          <rect x="1" y="1" width="478" height="193" rx="8" fill="url(#relaygrid)" stroke="#26264f" stroke-opacity=".29"/>
+          <path d="M27 50h180v112H27z" fill="url(#relaygrain)" stroke="#26264f" stroke-width="2"/>
+          <path d="M44 69h121v66H44z" fill="none" stroke="#9e462b" stroke-width="2" stroke-dasharray="5 6"/>
+          <path d="M186 101h117" fill="none" stroke="#26264f" stroke-width="2" marker-end="url(#relayarrow)"/>
+          <path d="M319 69h121v66H319z" fill="#ecaa81" stroke="#9e462b" stroke-width="2"/>
+          <path d="M322 112q30-11 60-5t55-3M326 87q26-7 54-3t54-4" fill="none" stroke="#9e462b" stroke-opacity=".3"/>
+          <g fill="#26264f" font-family="ui-monospace,monospace" font-size="12" font-weight="650" letter-spacing=".85">
+            <text x="27" y="35">01 / AVAILABLE REMNANT</text>
+            <text x="319" y="155">02 / REQUESTED PART</text>
+          </g>
+        </svg>
+        <figcaption>Workshop schematic <span>Not a production cut plan</span></figcaption>
+      </figure>
+    </section>
+
+    <div class="presets-wrap">
+      <div class="presets-label">TRY A SCENARIO</div>
+      <div class="preset-actions" role="group" aria-label="Load a demo scenario">
+        <button class="preset-button is-active" type="button" data-scenario="success"><span class="preset-icon">↗</span> Offcuts cover the job</button>
+        <button class="preset-button" type="button" data-scenario="kerf"><span class="preset-icon">⌁</span> Kerf at the limit</button>
+        <button class="preset-button" type="button" data-scenario="newstock"><span class="preset-icon">＋</span> Need new stock</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <section class="input-panel" aria-labelledby="inputs-heading">
+        <div class="section-heading">
+          <div class="section-number">01</div>
+          <div><p class="section-kicker">SET UP THE JOB</p><h2 id="inputs-heading">Stock &amp; parts</h2></div>
+        </div>
+        <p class="panel-intro">Enter clean offcuts on hand and the parts to cut. All dimensions in millimetres.</p>
+
+        <div class="list-block">
+          <div class="list-title-row"><h3>Clean offcuts <span class="count-chip" id="offcut-count">0</span></h3><span class="list-hint">Good material only</span></div>
+          <div class="input-table-head" aria-hidden="true"><span>LENGTH</span><span>WIDTH</span><span>QTY</span><span></span></div>
+          <div id="offcut-rows" class="input-rows"></div>
+          <button class="add-row-button" type="button" id="add-offcut"><span>＋</span> Add an offcut</button>
+        </div>
+
+        <div class="list-block parts-block">
+          <div class="list-title-row"><h3>Parts needed <span class="count-chip" id="part-count">0</span></h3><span class="list-hint">Same cut list for both plans</span></div>
+          <div class="input-table-head" aria-hidden="true"><span>LENGTH</span><span>WIDTH</span><span>QTY</span><span></span></div>
+          <div id="part-rows" class="input-rows"></div>
+          <button class="add-row-button" type="button" id="add-part"><span>＋</span> Add a part</button>
+        </div>
+
+        <div class="settings-grid">
+          <label class="setting-field"><span>Kerf <small>SAW CUT WIDTH</small></span><span class="unit-input"><input id="kerf" type="number" min="0" step="0.1" value="3" inputmode="decimal" aria-label="Kerf in millimetres"><span>mm</span></span></label>
+          <label class="setting-field"><span>New sheet <small>SIMULATION SIZE</small></span><span class="sheet-fields"><span class="unit-input"><input id="sheet-length" type="number" min="1" step="1" value="2440" inputmode="decimal" aria-label="New sheet length in millimetres"><span>×</span></span><span class="unit-input"><input id="sheet-width" type="number" min="1" step="1" value="1220" inputmode="decimal" aria-label="New sheet width in millimetres"><span>mm</span></span></span></label>
+        </div>
+        <p class="settings-note"><span aria-hidden="true">ⓘ</span> Rotation is allowed. Kerf is reserved along the right and lower edge of each part.</p>
+        <div id="form-error" class="form-error" role="alert" hidden></div>
+        <button class="run-button" id="run-plan" type="button"><span>Build both cut plans</span><span class="run-arrow" aria-hidden="true">→</span></button>
+        <p class="run-footnote">Nothing is saved or sent. Change any dimension and run again.</p>
+      </section>
+
+      <section class="results-panel" aria-labelledby="results-heading" aria-live="polite">
+        <div class="results-topline">
+          <div class="section-heading result-heading">
+            <div class="section-number">02</div>
+            <div><p class="section-kicker">SAME ORDER · TWO WAYS</p><h2 id="results-heading">Compare the cut</h2></div>
+          </div>
+          <span class="sim-badge"><span class="sim-spark"></span> SIMULATED</span>
+        </div>
+        <p class="empty-plan" id="results-status" role="status" hidden></p>
+        <div class="comparison-cards" id="comparison-cards"></div>
+
+        <div class="plan-section">
+          <div class="plan-section-head"><div><p class="section-kicker">PLAN A <span class="plan-divider">/</span> REUSE FIRST</p><h3>Offcuts first</h3></div><span class="plan-tag reuse-tag">RECLAIM WHAT FITS</span></div>
+          <div class="plan-summary" id="reuse-summary"></div>
+          <div class="board-list" id="reuse-boards"></div>
+        </div>
+
+        <div class="plan-section baseline-section">
+          <div class="plan-section-head"><div><p class="section-kicker">PLAN B <span class="plan-divider">/</span> BASELINE</p><h3>New sheets only</h3></div><span class="plan-tag baseline-tag">NO OFFCUTS USED</span></div>
+          <div class="plan-summary" id="baseline-summary"></div>
+          <div class="board-list" id="baseline-boards"></div>
+        </div>
+
+        <div id="uncovered-section" class="uncovered-section" hidden></div>
+        <div class="impact-note"><span class="impact-mark" aria-hidden="true">↳</span><p><strong>What this measures</strong> Simulated parts sourced from offcuts and standard sheets avoided. It does not estimate real-world mass, emissions, or total waste.</p></div>
+      </section>
+    </div>
+
+    <footer class="page-footer"><span>Offcut Relay · Mudher Ahmad</span><span>Arbiter Hacks V1 · Rethinking Waste</span></footer>
+  </main>
+
+  <template id="dimension-row-template">
+    <div class="input-row">
+      <label><span class="sr-only">Length in millimetres</span><input type="number" min="1" step="1" required inputmode="decimal" placeholder="Length"></label>
+      <label><span class="sr-only">Width in millimetres</span><input type="number" min="1" step="1" required inputmode="decimal" placeholder="Width"></label>
+      <label><span class="sr-only">Quantity</span><input type="number" min="1" max="100" step="1" required inputmode="numeric" value="1" placeholder="Qty"></label>
+      <button class="remove-row" type="button" aria-label="Remove row">×</button>
+    </div>
+  </template>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
